@@ -1,0 +1,11 @@
+# Solo hacen falta Cargo.toml, Cargo.lock y src/.
+target/
+.git/
+.env
+.env.*
+scripts/
+test-dapp/
+*.md
+docker-compose*.yml
+Dockerfile
+.dockerignore

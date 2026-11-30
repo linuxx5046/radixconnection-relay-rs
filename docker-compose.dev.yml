@@ -1,0 +1,40 @@
+# Redis local para pruebas reales del relay.
+#
+# - Solo escucha en 127.0.0.1: no queda expuesto a la red aunque el firewall cambie.
+# - Mismo modo que el original (redis 7, maxmemory-policy noeviction).
+# - Sin persistencia: los datos del relay son efímeros (TTL de segundos o minutos).
+#
+# Uso:
+#   docker compose -f docker-compose.dev.yml up -d
+#   docker compose -f docker-compose.dev.yml logs -f redis
+#   docker compose -f docker-compose.dev.yml down
+#
+# Si el 6379 ya está ocupado en tu máquina, cambia el puerto de la izquierda
+# (p. ej. "127.0.0.1:6380:6379") y pon REDIS_PORT=6380 en .env.local.
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: radixconnect-relay-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - noeviction
+      - --loglevel
+      - warning
+      - --requirepass
+      - PASSWORD
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "PASSWORD", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
